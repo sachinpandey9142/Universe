@@ -143,31 +143,4 @@ function ChatBubble({
     </View>
   );
 }
-        <ChatBubble side="left" text="Perfect. Also looking for a reliable mechanic nearby." theme={theme} />
-      </View>
-    </ScrollView>
-  );
-}
 
-function ThreadCard({ title, meta, icon, theme }: { title: string; meta: string; icon: keyof typeof Ionicons.glyphMap; theme: ReturnType<typeof getTheme> }) {
-  return (
-    <View style={{ padding: 16, borderRadius: 22, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, flexDirection: 'row', gap: 12 }}>
-      <View style={{ width: 42, height: 42, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.accentSoft }}>
-        <Ionicons name={icon} size={20} color={theme.accent} />
-      </View>
-      <View style={{ flex: 1 }}>
-        <Text style={{ color: theme.text, fontFamily: 'Montserrat_600SemiBold', fontSize: 15, lineHeight: 20 }}>{title}</Text>
-        <Text style={{ color: theme.textMuted, marginTop: 6, fontFamily: 'Inter_400Regular', fontSize: 12 }}>{meta}</Text>
-      </View>
-    </View>
-  );
-}
-
-function ChatBubble({ side, text, theme }: { side: 'left' | 'right'; text: string; theme: ReturnType<typeof getTheme> }) {
-  const active = side === 'right';
-  return (
-    <View style={{ alignSelf: active ? 'flex-end' : 'flex-start', maxWidth: '82%', padding: 14, borderRadius: 18, backgroundColor: active ? theme.accent : theme.surface, borderWidth: 1, borderColor: theme.border }}>
-      <Text style={{ color: active ? '#fff' : theme.text, fontFamily: 'Inter_400Regular', lineHeight: 20 }}>{text}</Text>
-    </View>
-  );
-}

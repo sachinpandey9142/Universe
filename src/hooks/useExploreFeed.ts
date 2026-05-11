@@ -1,5 +1,5 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { httpClient } from '~/lib/api/http';
+import { httpClient } from '@/lib/api/http';
 
 export interface Post {
   id: string;
@@ -7,20 +7,33 @@ export interface Post {
     id: string;
     username: string;
     avatar?: string;
+    level: string;
+    credibilityScore: number;
   };
-  type: 'hostel' | 'foodplace' | 'event' | 'general';
+  type: string;
   caption: string;
-  mediaUrls?: string[];
-  hypeCount: number;
-  replies: number;
-  distance?: number;
-  price?: number;
-  location?: {
-    name: string;
-    latitude: number;
-    longitude: number;
+  media: string[];
+  tags: string[];
+  ratings: {
+    overall?: number;
+    food?: number;
+    safety?: number;
+    hygiene?: number;
   };
-  credibility: number;
+  priceLabel?: string;
+  hypeCount: number;
+  commentCount: number;
+  saveCount: number;
+  verifiedVisit: boolean;
+  trustScore: number;
+  // Location metadata returned by the geospatial feed
+  locationName?: string;
+  city?: string;
+  state?: string;
+  nearbyUniversity?: string;
+  distanceKm: number;
+  distanceLabel: string;   // "0.8 km away"
+  nearbyLabel: string;     // "Near LPU"
   createdAt: string;
   updatedAt: string;
 }
@@ -33,18 +46,21 @@ interface FeedResponse {
     total: number;
     hasMore: boolean;
   };
+  meta?: {
+    locationEnabled: boolean;
+    radiusKm: number;
+  };
 }
 
 interface FeedParams {
-  category?: string;
   latitude?: number;
   longitude?: number;
+  radiusKm?: number;
+  category?: string;
+  universityId?: string;
   limit?: number;
 }
 
-/**
- * Hook for infinite scroll feed with pagination
- */
 export const useExploreFeed = (params?: FeedParams) => {
   return useInfiniteQuery({
     queryKey: ['exploreFeed', params],
@@ -53,9 +69,11 @@ export const useExploreFeed = (params?: FeedParams) => {
         params: {
           page: pageParam,
           limit: params?.limit ?? 10,
+          lat: params?.latitude,
+          lng: params?.longitude,
+          radius: params?.radiusKm ?? 15,
           category: params?.category,
-          latitude: params?.latitude,
-          longitude: params?.longitude,
+          universityId: params?.universityId,
         },
       });
       return response.data;
@@ -64,18 +82,16 @@ export const useExploreFeed = (params?: FeedParams) => {
       return lastPage.pagination.hasMore ? (lastPage.pagination.page + 1) : undefined;
     },
     initialPageParam: 1,
+    staleTime: 1000 * 60 * 2, // 2 min — feed should feel live
   });
 };
 
-/**
- * Hook for trending hostels
- */
-export const useTrendingHostels = () => {
+export const useTrendingHostels = (latitude?: number, longitude?: number) => {
   return useInfiniteQuery({
-    queryKey: ['trendingHostels'],
+    queryKey: ['trendingHostels', latitude, longitude],
     queryFn: async ({ pageParam = 1 }) => {
       const response = await httpClient.get<FeedResponse>('/feed/trending-hostels', {
-        params: { page: pageParam, limit: 10 },
+        params: { page: pageParam, limit: 10, lat: latitude, lng: longitude },
       });
       return response.data;
     },
@@ -83,19 +99,16 @@ export const useTrendingHostels = () => {
       return lastPage.pagination.hasMore ? (lastPage.pagination.page + 1) : undefined;
     },
     initialPageParam: 1,
-    staleTime: 1000 * 60 * 5, // 5 minutes
+    staleTime: 1000 * 60 * 5,
   });
 };
 
-/**
- * Hook for trending food places
- */
-export const useTrendingFoodPlaces = () => {
+export const useTrendingFoodPlaces = (latitude?: number, longitude?: number) => {
   return useInfiniteQuery({
-    queryKey: ['trendingFoodPlaces'],
+    queryKey: ['trendingFoodPlaces', latitude, longitude],
     queryFn: async ({ pageParam = 1 }) => {
       const response = await httpClient.get<FeedResponse>('/feed/trending-food-places', {
-        params: { page: pageParam, limit: 10 },
+        params: { page: pageParam, limit: 10, lat: latitude, lng: longitude },
       });
       return response.data;
     },
@@ -103,6 +116,6 @@ export const useTrendingFoodPlaces = () => {
       return lastPage.pagination.hasMore ? (lastPage.pagination.page + 1) : undefined;
     },
     initialPageParam: 1,
-    staleTime: 1000 * 60 * 5, // 5 minutes
+    staleTime: 1000 * 60 * 5,
   });
 };

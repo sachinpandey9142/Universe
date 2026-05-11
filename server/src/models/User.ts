@@ -1,5 +1,13 @@
 import { Schema, model } from 'mongoose';
 
+const pointSchema = new Schema(
+  {
+    type: { type: String, enum: ['Point'], required: true, default: 'Point' },
+    coordinates: { type: [Number], required: true }, // [longitude, latitude]
+  },
+  { _id: false }
+);
+
 const userSchema = new Schema(
   {
     username: { type: String, required: true, unique: true, trim: true, lowercase: true },
@@ -7,7 +15,18 @@ const userSchema = new Schema(
     email: { type: String, required: true, unique: true, trim: true, lowercase: true },
     phone: { type: String, trim: true },
     passwordHash: { type: String, required: true },
+
+    // University reference (replaces universityCode)
     universityId: { type: Schema.Types.ObjectId, ref: 'University', required: true },
+    universityName: { type: String, trim: true }, // Denormalized for fast read
+    universityShortName: { type: String, trim: true }, // e.g. "LPU"
+
+    // Campus location stored as GeoJSON Point
+    campusLocation: { type: pointSchema },
+    city: { type: String, trim: true },
+    state: { type: String, trim: true },
+    country: { type: String, default: 'India', trim: true },
+
     avatarUrl: { type: String },
     role: { type: String, enum: ['student', 'moderator', 'admin'], default: 'student' },
     xp: { type: Number, default: 0 },
@@ -19,10 +38,12 @@ const userSchema = new Schema(
     verifiedPhone: { type: Boolean, default: false },
     isActive: { type: Boolean, default: true },
     bio: { type: String, default: '' },
+    pushToken: { type: String },
   },
   { timestamps: true }
 );
 
-userSchema.index({ email: 1, universityId: 1 });
+userSchema.index({ universityId: 1 });
+userSchema.index({ campusLocation: '2dsphere' });
 
 export const UserModel = model('User', userSchema);

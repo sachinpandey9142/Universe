@@ -32,6 +32,23 @@ export function createSocketServer(server: HttpServer) {
       io.emit(`notification:${userId}`, notification);
     });
 
+    socket.on('join-campus', ({ universityId }) => {
+      socket.join(`campus:${universityId}`);
+    });
+
+    socket.on('leave-campus', ({ universityId }) => {
+      socket.leave(`campus:${universityId}`);
+    });
+
+    socket.on('campus:post-activity', ({ universityId, postId, activityType, count }) => {
+      // activityType could be 'hype', 'comment'
+      socket.to(`campus:${universityId}`).emit('campus:post-activity', { postId, activityType, count });
+    });
+
+    socket.on('campus:new-post', ({ universityId, post }) => {
+      socket.to(`campus:${universityId}`).emit('campus:new-post', post);
+    });
+
     socket.on('presence:update', ({ userId, online }) => {
       io.emit('presence:update', { userId, online });
     });

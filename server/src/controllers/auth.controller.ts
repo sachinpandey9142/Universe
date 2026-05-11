@@ -1,8 +1,14 @@
 import type { Request, Response } from 'express';
 import { asyncHandler } from '../utils/asyncHandler';
-import { loginStudent, registerStudent, rotateRefreshToken, sanitizeUser } from '../services/auth.service';
+import {
+  loginStudent,
+  registerStudent,
+  rotateRefreshToken,
+  sanitizeUser,
+} from '../services/auth.service';
 import { env } from '../config/env';
 import { UserModel } from '../models/User';
+import type { AuthenticatedRequest } from '../middleware/auth.middleware';
 
 const cookieOptions = {
   httpOnly: true,
@@ -11,17 +17,44 @@ const cookieOptions = {
   path: '/',
 };
 
-// JWT expiry times in seconds
-const JWT_ACCESS_EXPIRES_IN = 15 * 60; // 15 minutes
-const JWT_REFRESH_EXPIRES_IN = 30 * 24 * 60 * 60; // 30 days
+const JWT_ACCESS_EXPIRES_IN = 15 * 60; // seconds
+
+function buildUserResponse(user: ReturnType<typeof sanitizeUser>) {
+  return {
+    id: user.id,
+    email: user.email,
+    username: user.username,
+    fullName: user.fullName,
+    universityId: user.universityId,
+    universityName: user.universityName,
+    universityShortName: user.universityShortName,
+    campusLatitude: user.campusLatitude,
+    campusLongitude: user.campusLongitude,
+    city: user.city,
+    state: user.state,
+    role: user.role,
+    xp: user.xp,
+    credibilityScore: user.credibilityScore,
+    level: user.level,
+    avatarUrl: user.avatarUrl,
+  };
+}
 
 export const signup = asyncHandler(async (req: Request, res: Response) => {
   const { user, tokens } = await registerStudent({
     username: req.body.username,
-    fullName: req.body.fullName || req.body.username,
+    fullName: req.body.fullName,
     email: req.body.email,
     password: req.body.password,
-    universityCode: req.body.universityId,
+    universityName: req.body.universityName,
+    universityShortName: req.body.universityShortName,
+    universityAddress: req.body.universityAddress,
+    universityCity: req.body.universityCity,
+    universityState: req.body.universityState,
+    universityCountry: req.body.universityCountry,
+    universityLatitude: req.body.universityLatitude,
+    universityLongitude: req.body.universityLongitude,
+    nominatimPlaceId: req.body.nominatimPlaceId,
   });
 
   res.cookie('refreshToken', tokens.refreshToken, cookieOptions);
@@ -29,15 +62,7 @@ export const signup = asyncHandler(async (req: Request, res: Response) => {
     accessToken: tokens.accessToken,
     refreshToken: tokens.refreshToken,
     expiresIn: JWT_ACCESS_EXPIRES_IN,
-    user: {
-      id: user.id,
-      email: user.email,
-      username: user.username,
-      university: user.universityId,
-      avatar: user.avatarUrl,
-      xp: user.xp,
-      level: user.level,
-    },
+    user: buildUserResponse(user),
   });
 });
 
@@ -52,23 +77,13 @@ export const login = asyncHandler(async (req: Request, res: Response) => {
     accessToken: tokens.accessToken,
     refreshToken: tokens.refreshToken,
     expiresIn: JWT_ACCESS_EXPIRES_IN,
-    user: {
-      id: user.id,
-      email: user.email,
-      username: user.username,
-      university: user.universityId,
-      avatar: user.avatarUrl,
-      xp: user.xp,
-      level: user.level,
-    },
+    user: buildUserResponse(user),
   });
 });
 
 export const refresh = asyncHandler(async (req: Request, res: Response) => {
   const token = req.body.refreshToken ?? req.cookies?.refreshToken;
-  if (!token) {
-    return res.status(401).json({ error: 'Refresh token required' });
-  }
+  if (!token) return res.status(401).json({ error: 'Refresh token required' });
 
   const { user, tokens } = await rotateRefreshToken(token);
 
@@ -77,58 +92,36 @@ export const refresh = asyncHandler(async (req: Request, res: Response) => {
     accessToken: tokens.accessToken,
     refreshToken: tokens.refreshToken,
     expiresIn: JWT_ACCESS_EXPIRES_IN,
-    user: {
-      id: user.id,
-      email: user.email,
-      username: user.username,
-      university: user.universityId,
-      avatar: user.avatarUrl,
-      xp: user.xp,
-      level: user.level,
-    },
+    user: buildUserResponse(user),
   });
 });
 
-export const logout = asyncHandler(async (req: Request, res: Response) => {
+export const logout = asyncHandler(async (_req: Request, res: Response) => {
   res.clearCookie('refreshToken', cookieOptions);
   res.json({ success: true });
 });
 
-export const me = asyncHandler(async (req: Request, res: Response) => {
-  const userId = (req as any).user?.sub;
-  if (!userId) {
-    return res.status(401).json({ error: 'Unauthorized' });
-  }
+export const me = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+  const userId = req.user?.sub;
+  if (!userId) return res.status(401).json({ error: 'Unauthorized' });
 
-  const user = await UserModel.findById(userId);
-  if (!user) {
-    return res.status(404).json({ error: 'User not found' });
-  }
+  const user = await UserModel.findById(userId).lean();
+  if (!user) return res.status(404).json({ error: 'User not found' });
 
-  res.json({
-    id: user._id.toString(),
-    email: user.email,
-    username: user.username,
-    university: user.universityId.toString(),
-    avatar: user.avatarUrl,
-    xp: user.xp,
-    level: user.level,
-  });
+  res.json(buildUserResponse(sanitizeUser(user)));
 });
 
 export const verifyOtp = asyncHandler(async (req: Request, res: Response) => {
-  const { email, otp } = req.body;
-  // TODO: Implement OTP verification with actual OTP service
+  // TODO: Implement OTP verification
   res.json({ success: true, verified: true });
 });
 
 export const forgotPassword = asyncHandler(async (req: Request, res: Response) => {
-  const { email } = req.body;
-  // TODO: Implement password reset email sending
+  // TODO: Implement password reset
   res.json({ success: true, message: 'Password reset email queued' });
 });
 
 export const googleAuth = asyncHandler(async (req: Request, res: Response) => {
-  // TODO: Implement Google OAuth authentication
-  res.json({ success: true, message: 'Google auth is wired on the backend contract' });
+  // TODO: Implement Google OAuth
+  res.json({ success: true, message: 'Google auth endpoint' });
 });

@@ -14,7 +14,7 @@ export async function seedDatabase() {
   await connectDatabase();
 
   const universities = await UniversityModel.insertMany(seedUniversities, { ordered: false });
-  const universityMap = new Map(universities.map((item) => [item.code, item]));
+  const universityMap = new Map(universities.map((item) => [item.shortName, item]));
 
   const users = [];
   for (const entry of seedUsers) {
@@ -37,8 +37,8 @@ export async function seedDatabase() {
 
   const aarav = users[0];
   const nisha = users[1];
-  const lpu = universities.find((item) => item.code === 'LPU');
-  const du = universities.find((item) => item.code === 'DU');
+  const lpu = universities.find((item) => item.shortName === 'LPU');
+  const du = universities.find((item) => item.shortName === 'DU');
 
   if (aarav && lpu) {
     await HostelModel.create({

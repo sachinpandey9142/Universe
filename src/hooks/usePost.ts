@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { httpClient } from '~/lib/api/http';
+import { httpClient } from '@/lib/api/http';
 
 export interface CreatePostData {
   caption: string;

@@ -1,7 +1,40 @@
 export const seedUniversities = [
-  { name: 'Lovely Professional University', code: 'LPU', city: 'Phagwara', state: 'Punjab', color: '#4F46E5' },
-  { name: 'University of Delhi', code: 'DU', city: 'Delhi', state: 'Delhi', color: '#0EA5E9' },
-  { name: 'Vellore Institute of Technology', code: 'VIT', city: 'Vellore', state: 'Tamil Nadu', color: '#14B8A6' },
+  { 
+    name: 'Lovely Professional University', 
+    shortName: 'LPU', 
+    city: 'Phagwara', 
+    state: 'Punjab', 
+    country: 'India',
+    color: '#4F46E5',
+    location: { type: 'Point', coordinates: [75.7033, 31.2560] },
+    geoFenceRadiusMeters: 5000,
+    studentCount: 30000,
+    verified: true
+  },
+  { 
+    name: 'University of Delhi', 
+    shortName: 'DU', 
+    city: 'Delhi', 
+    state: 'Delhi', 
+    country: 'India',
+    color: '#0EA5E9',
+    location: { type: 'Point', coordinates: [77.2090, 28.5800] },
+    geoFenceRadiusMeters: 10000,
+    studentCount: 150000,
+    verified: true
+  },
+  { 
+    name: 'Vellore Institute of Technology', 
+    shortName: 'VIT', 
+    city: 'Vellore', 
+    state: 'Tamil Nadu', 
+    country: 'India',
+    color: '#14B8A6',
+    location: { type: 'Point', coordinates: [79.1559, 12.9692] },
+    geoFenceRadiusMeters: 5000,
+    studentCount: 25000,
+    verified: true
+  },
 ];
 
 export const seedUsers = [

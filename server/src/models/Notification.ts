@@ -1,15 +1,33 @@
-import { Schema, model } from 'mongoose';
+import mongoose, { Document, Schema } from 'mongoose';
 
-const notificationSchema = new Schema(
+export interface INotification extends Document {
+  recipientId: mongoose.Types.ObjectId;
+  senderId?: mongoose.Types.ObjectId;
+  type: 'like' | 'reply' | 'match' | 'event' | 'system' | 'trending';
+  title: string;
+  body: string;
+  data?: any;
+  isRead: boolean;
+  createdAt: Date;
+}
+
+const NotificationSchema = new Schema<INotification>(
   {
-    userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
-    type: { type: String, required: true, enum: ['system', 'comment', 'chat', 'alert', 'verification'] },
+    recipientId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    senderId: { type: Schema.Types.ObjectId, ref: 'User' },
+    type: {
+      type: String,
+      enum: ['like', 'reply', 'match', 'event', 'system', 'trending'],
+      required: true,
+    },
     title: { type: String, required: true },
     body: { type: String, required: true },
-    read: { type: Boolean, default: false },
-    meta: { type: Schema.Types.Mixed },
+    data: { type: Schema.Types.Mixed },
+    isRead: { type: Boolean, default: false },
   },
   { timestamps: true }
 );
 
-export const NotificationModel = model('Notification', notificationSchema);
+NotificationSchema.index({ recipientId: 1, createdAt: -1 });
+
+export const NotificationModel = mongoose.model<INotification>('Notification', NotificationSchema);

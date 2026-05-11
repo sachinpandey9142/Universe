@@ -12,7 +12,8 @@ async function bootstrap() {
 
   const app = createApp();
   const server = http.createServer(app);
-  createSocketServer(server);
+  const io = createSocketServer(server);
+  app.set('io', io);
 
   server.listen(env.port, () => {
     logger.info(`CampusHub API listening on port ${env.port}`);

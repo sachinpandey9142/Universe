@@ -7,11 +7,11 @@ export type TokenPair = {
 };
 
 export function signAccessToken(payload: object) {
-  return jwt.sign(payload, env.jwtAccessSecret, { expiresIn: env.jwtAccessExpiresIn });
+  return jwt.sign(payload, env.jwtAccessSecret, { expiresIn: env.jwtAccessExpiresIn as any });
 }
 
 export function signRefreshToken(payload: object) {
-  return jwt.sign(payload, env.jwtRefreshSecret, { expiresIn: env.jwtRefreshExpiresIn });
+  return jwt.sign(payload, env.jwtRefreshSecret, { expiresIn: env.jwtRefreshExpiresIn as any });
 }
 
 export function verifyAccessToken<T>(token: string) {

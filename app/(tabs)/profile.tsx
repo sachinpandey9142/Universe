@@ -3,13 +3,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useAppStore } from '@/store/useAppStore';
 import { getTheme } from '@/theme/tokens';
-import { XPProgressRing } from '@/components/XPProgressRing';
 import { SectionHeader } from '@/components/SectionHeader';
-import { StatPill } from '@/components/StatPill';
 import { BadgeChip } from '@/components/BadgeChip';
 import { GlassCard } from '@/components/GlassCard';
 import { useProfile, useProfileStats } from '@/hooks/useProfile';
 import { useAuth } from '@/hooks/useAuth';
+import { ProfileStats } from '@/components/ProfileStats';
 
 export default function ProfileScreen() {
   const themeName = useAppStore((state) => state.theme);
@@ -29,7 +28,7 @@ export default function ProfileScreen() {
   }
 
   const handleLogout = () => {
-    logout(undefined, {
+    logout(undefined as any, {
       onSuccess: () => {
         router.replace('/(auth)/login');
       },
@@ -37,9 +36,9 @@ export default function ProfileScreen() {
   };
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 120, backgroundColor: theme.background, gap: 18 }}>
-      <View style={{ marginTop: 10, alignItems: 'center', gap: 16 }}>
-        <View style={{ width: 104, height: 104, borderRadius: 36, backgroundColor: theme.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+    <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 60, paddingBottom: 120, backgroundColor: theme.background, gap: 24 }}>
+      <View style={{ alignItems: 'center', gap: 16 }}>
+        <View style={{ width: 110, height: 110, borderRadius: 36, backgroundColor: theme.accentSoft, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: theme.accent }}>
           <Text style={{ color: theme.accent, fontFamily: 'Montserrat_700Bold', fontSize: 36 }}>
             {profile?.username?.[0]?.toUpperCase() || 'A'}
           </Text>
@@ -49,24 +48,15 @@ export default function ProfileScreen() {
             {profile?.username || 'User'}
           </Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <BadgeChip label={stats?.levelName || 'Freshman'} />
-            <BadgeChip label="Trusted contributor" active />
+            <BadgeChip label={profile?.level || 'Freshman'} />
+            {(profile?.credibility ?? 0) > 80 && (
+              <BadgeChip label="Trusted contributor" active />
+            )}
           </View>
         </View>
       </View>
 
-      <View style={{ alignItems: 'center' }}>
-        <XPProgressRing />
-        <Text style={{ color: theme.textMuted, marginTop: 10, fontFamily: 'Inter_400Regular' }}>
-          {profile?.xp || 0} XP · {profile?.credibility || 0}% credibility
-        </Text>
-      </View>
-
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        <StatPill label="Posts" value={String(stats?.contributions?.posts || 0)} />
-        <StatPill label="Reviews" value={String(stats?.contributions?.reviews || 0)} />
-        <StatPill label="Comments" value={String(stats?.contributions?.comments || 0)} />
-      </View>
+      <ProfileStats user={profile} />
 
       <GlassCard>
         <View style={{ padding: 16, gap: 14 }}>
@@ -95,7 +85,7 @@ export default function ProfileScreen() {
       <SectionHeader title="Badges" subtitle="Achievements and recognition." />
       <View style={{ gap: 12 }}>
         {stats?.badges && stats.badges.length > 0 ? (
-          stats.badges.map((badge, index) => (
+          stats.badges.map((badge: any, index: number) => (
             <View
               key={index}
               style={{
@@ -127,7 +117,7 @@ export default function ProfileScreen() {
       <SectionHeader title="Achievements" subtitle="Unlocked milestones and progression." />
       <View style={{ gap: 12 }}>
         {stats?.achievements && stats.achievements.length > 0 ? (
-          stats.achievements.map((achievement, index) => (
+          stats.achievements.map((achievement: any, index: number) => (
             <View
               key={index}
               style={{
@@ -173,7 +163,7 @@ function SettingRow({
   value: boolean;
   onValueChange: (value: boolean) => void;
   editable?: boolean;
-  theme: ReturnType<typeof getTheme>;
+  theme: any;
 }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 4 }}>
@@ -188,15 +178,6 @@ function SettingRow({
           thumbColor={theme.name === 'dark' ? '#fff' : '#f8fafc'}
         />
       )}
-    </View>
-  );
-}
-        <Ionicons name={icon} size={18} color={theme.accent} />
-      </View>
-      <View style={{ flex: 1 }}>
-        <Text style={{ color: theme.text, fontFamily: 'Montserrat_600SemiBold', fontSize: 15 }}>{title}</Text>
-        <Text style={{ color: theme.textMuted, marginTop: 4, fontFamily: 'Inter_400Regular' }}>{meta}</Text>
-      </View>
     </View>
   );
 }
