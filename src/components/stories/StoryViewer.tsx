@@ -7,7 +7,7 @@ import { getTheme } from '@/theme/tokens';
 import { useReactToStory, useViewStory } from '@/hooks/useStories';
 import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
-import Animated, { useSharedValue, useAnimatedStyle, withTiming, withLinear, Easing, runOnJS } from 'react-native-reanimated';
+import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing, runOnJS } from 'react-native-reanimated';
 
 const { width, height } = Dimensions.get('window');
 const STORY_DURATION = 5000;

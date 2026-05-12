@@ -86,6 +86,7 @@ export default function MarketplaceScreen() {
       ) : (
         <FlatList
           data={items}
+          keyExtractor={(item: any) => item._id}
           numColumns={2}
           contentContainerStyle={{ padding: 8 }}
           columnWrapperStyle={{ justifyContent: 'space-between' }}

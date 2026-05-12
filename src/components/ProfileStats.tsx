@@ -19,7 +19,7 @@ export function ProfileStats({ user }: { user: any }) {
     <View style={{ gap: 20 }}>
       {/* Level & XP */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: theme.surface, padding: 16, borderRadius: 24, borderWidth: 1, borderColor: theme.border }}>
-        <XPProgressRing size={80} progress={(user?.xp ?? 0) % 500 / 500} level={user?.level ?? 'Freshman'} xp={user?.xp ?? 0} />
+        <XPProgressRing size={80} />
         <View style={{ flex: 1 }}>
           <Text style={{ color: theme.text, fontFamily: 'Montserrat_700Bold', fontSize: 18 }}>{user?.level ?? 'Freshman'}</Text>
           <Text style={{ color: theme.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13, marginTop: 4 }}>

@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "CampusHub",
-    "slug": "campushub",
-    "scheme": "campushub",
+    "name": "uniVerse",
+    "slug": "universe",
+    "scheme": "universe",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
@@ -13,14 +13,15 @@
       "**/*"
     ],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.universe.app"
     },
     "web": {
       "bundler": "metro",
       "output": "static"
     },
     "android": {
-      "package": "com.pandey_sachin11.campushub"
+      "package": "com.universe.app"
     }
   }
 }

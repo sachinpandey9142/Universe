@@ -1,4 +1,4 @@
-package com.pandey_sachin11.campushub
+package com.universe.app
 
 import android.app.Application
 import android.content.res.Configuration

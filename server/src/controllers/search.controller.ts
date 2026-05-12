@@ -5,6 +5,7 @@ import { HostelModel } from '../models/Hostel';
 import { FoodPlaceModel } from '../models/FoodPlace';
 import { UserModel } from '../models/User';
 import { AuthenticatedRequest } from '../middleware/auth.middleware';
+import mongoose from 'mongoose';
 
 export const universalSearch = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   const query = String(req.query.q || '');
@@ -18,7 +19,10 @@ export const universalSearch = asyncHandler(async (req: AuthenticatedRequest, re
   const regex = new RegExp(query, 'i');
   
   // Base query with optional university filtering to prioritize nearby
-  const baseQuery = universityId ? { universityId: { $toObjectId: universityId } } : {};
+  const baseQuery =
+    universityId && mongoose.Types.ObjectId.isValid(universityId)
+      ? { universityId: new mongoose.Types.ObjectId(universityId) }
+      : {};
 
   // Search Posts
   const posts = await PostModel.find({

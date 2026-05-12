@@ -87,9 +87,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'com.pandey_sachin11.campushub'
+    namespace 'com.universe.app'
     defaultConfig {
-        applicationId 'com.pandey_sachin11.campushub'
+        applicationId 'com.universe.app'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

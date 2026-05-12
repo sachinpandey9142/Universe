@@ -10,8 +10,8 @@ export interface UniversitySuggestion {
   city: string;
   state: string;
   country: string;
-  latitude: number;
-  longitude: number;
+  latitude: number | string;
+  longitude: number | string;
   verified?: boolean;
 }
 

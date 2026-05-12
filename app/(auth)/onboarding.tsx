@@ -17,7 +17,7 @@ export default function OnboardingScreen() {
   return (
     <LinearGradient colors={[theme.background, '#111827', '#0F172A']} style={{ flex: 1, padding: 24, justifyContent: 'space-between' }}>
       <View style={{ paddingTop: 44 }}>
-        <Text style={{ color: theme.text, fontSize: 14, fontFamily: 'Inter_500Medium', letterSpacing: 1.2, textTransform: 'uppercase' }}>CampusHub</Text>
+        <Text style={{ color: theme.text, fontSize: 14, fontFamily: 'Inter_500Medium', letterSpacing: 1.2, textTransform: 'uppercase' }}>uniVerse</Text>
         <Text style={{ color: theme.text, fontSize: 40, lineHeight: 44, marginTop: 14, fontFamily: 'Montserrat_700Bold', maxWidth: 320 }}>
           Discover student life around your campus.
         </Text>

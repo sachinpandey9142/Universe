@@ -16,7 +16,7 @@ async function bootstrap() {
   app.set('io', io);
 
   server.listen(env.port, () => {
-    logger.info(`CampusHub API listening on port ${env.port}`);
+    logger.info(`uniVerse API listening on port ${env.port}`);
   });
 }
 

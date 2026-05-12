@@ -21,10 +21,10 @@ export default function UsernameScreen() {
 
       <Pressable onPress={() => {
         completeOnboarding();
-        router.replace('/(tabs)/explore');
+        router.replace('/(tabs)/pulse');
       }}>
         <LinearGradient colors={campusGradient} style={{ borderRadius: 20, paddingVertical: 16, alignItems: 'center' }}>
-          <Text style={{ color: '#fff', fontFamily: 'Montserrat_700Bold' }}>Enter CampusHub</Text>
+          <Text style={{ color: '#fff', fontFamily: 'Montserrat_700Bold' }}>Enter uniVerse</Text>
         </LinearGradient>
       </Pressable>
     </View>

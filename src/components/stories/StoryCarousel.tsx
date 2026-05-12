@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { ScrollView, View, Text, Pressable, StyleSheet } from 'react-native';
+import { ScrollView, View, Text, Pressable, StyleSheet, Alert } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppStore } from '@/store/useAppStore';
 import { getTheme } from '@/theme/tokens';
-import { useStories } from '@/hooks/useStories';
+import { useStories, useCreateStory } from '@/hooks/useStories';
 import { StoryViewer } from './StoryViewer';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
@@ -12,6 +12,7 @@ import * as Haptics from 'expo-haptics';
 export function StoryCarousel() {
   const theme = getTheme(useAppStore((state) => state.theme));
   const { data: storyGroups, isLoading } = useStories();
+  const { mutateAsync: createStory, isPending: isCreatingStory } = useCreateStory();
   const [activeGroupIndex, setActiveGroupIndex] = useState<number | null>(null);
 
   if (isLoading || !storyGroups) return null;
@@ -21,12 +22,26 @@ export function StoryCarousel() {
     setActiveGroupIndex(index);
   };
 
+  const handleCreateStory = async () => {
+    try {
+      await createStory({
+        mediaUrl: `https://picsum.photos/seed/${Date.now()}/1080/1920`,
+        mediaType: 'image',
+        caption: 'Live from campus',
+        type: 'moment',
+      });
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    } catch {
+      Alert.alert('Could not create story', 'Please try again in a moment.');
+    }
+  };
+
   return (
     <View style={{ marginVertical: 12 }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 14 }}>
         {/* Add Story Button */}
         <View style={{ alignItems: 'center', gap: 6 }}>
-          <Pressable style={styles.addStoryBtn} onPress={() => {/* Handle add story */}}>
+          <Pressable style={[styles.addStoryBtn, { opacity: isCreatingStory ? 0.6 : 1 }]} disabled={isCreatingStory} onPress={handleCreateStory}>
             <LinearGradient colors={[theme.accent, '#8B5CF6']} style={styles.addStoryGradient}>
               <Ionicons name="add" size={24} color="#fff" />
             </LinearGradient>

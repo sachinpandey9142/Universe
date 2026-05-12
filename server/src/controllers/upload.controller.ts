@@ -10,7 +10,7 @@ export const uploadMedia = asyncHandler(async (req: AuthenticatedRequest, res: R
   }
 
   const resourceType = file.mimetype.startsWith('video/') ? 'video' : 'image';
-  const { url, publicId } = await uploadBufferToCloudinary(file.buffer, 'campushub', resourceType);
+  const { url, publicId } = await uploadBufferToCloudinary(file.buffer, 'universe', resourceType);
 
   res.status(201).json({
     url,

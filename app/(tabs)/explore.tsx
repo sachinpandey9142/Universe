@@ -1,6 +1,9 @@
-import { FlatList, Pressable, ScrollView, Text, View, ActivityIndicator, Keyboard } from 'react-native';
+import { FlatList, Pressable, ScrollView, Text, View, ActivityIndicator } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useState, useEffect } from 'react';
+import { router } from 'expo-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { categories } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
 import { getTheme, campusGradient } from '@/theme/tokens';
@@ -17,11 +20,12 @@ import { StoryCarousel } from '@/components/stories/StoryCarousel';
 
 export default function ExploreScreen() {
   const theme = getTheme(useAppStore((state) => state.theme));
-  const { selectedUniversityFull, selectedUniversity, campusLatitude, campusLongitude } = useAppStore();
+  const { selectedUniversityFull, selectedUniversity, campusLatitude, campusLongitude, userCity } = useAppStore();
+  const queryClient = useQueryClient();
 
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   
-  const { isConnected, socket } = useSocket();
+  const { socket } = useSocket();
 
   const {
     data: feedData,
@@ -40,49 +44,51 @@ export default function ExploreScreen() {
 
   const { data: trendingHostelsData } = useTrendingHostels(campusLatitude ?? undefined, campusLongitude ?? undefined);
   const { data: trendingFoodData } = useTrendingFoodPlaces(campusLatitude ?? undefined, campusLongitude ?? undefined);
-  const { data: recommendationsData, isLoading: recsLoading } = useRecommendations();
+  const { data: recommendationsData } = useRecommendations();
 
   // Socket logic: Listen for new posts and update locally (Optimistic update approach)
   useEffect(() => {
     if (!socket) return;
     
-    const handleNewPost = (newPost: any) => {
-      // In a real production app, we would use React Query's setQueryData to inject the post
-      // and show a "New post arrived" pill.
+    const handleNewPost = () => {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      queryClient.invalidateQueries({ queryKey: ['exploreFeed'] });
     };
 
     socket.on('campus:new-post', handleNewPost);
     return () => {
       socket.off('campus:new-post', handleNewPost);
     };
-  }, [socket]);
+  }, [socket, queryClient]);
 
   const apiFeed = feedData?.pages.flatMap((page) => page.posts) ?? [];
 
   // Generate map pins from the current feed and trending places
   const mapPins = [
-    ...apiFeed.filter(p => p.type !== 'General Social Post').map(p => ({
+    ...apiFeed.filter((p: any) => p.type !== 'General Social Post').map((p: any) => ({
       id: p.id,
       title: p.locationName || p.caption.slice(0, 20),
       latitude: p.latitude || campusLatitude! + (Math.random() - 0.5) * 0.01,
       longitude: p.longitude || campusLongitude! + (Math.random() - 0.5) * 0.01,
       type: p.type as any,
+      postId: p.id,
     })),
-    ...(trendingHostelsData?.pages[0]?.posts || []).map(h => ({
+    ...((trendingHostelsData?.pages?.[0]?.posts as any[]) || []).map((h: any) => ({
       id: h.id,
       title: h.title,
       latitude: campusLatitude! + (Math.random() - 0.5) * 0.01,
       longitude: campusLongitude! + (Math.random() - 0.5) * 0.01,
       type: 'Hostel Review' as any,
+      postId: h.id,
     }))
   ];
 
   return (
-    <FlatList
-      data={apiFeed}
-      keyExtractor={(item: any, index) => `${item.id}-${index}`}
-      contentContainerStyle={{ padding: 20, paddingTop: 60, paddingBottom: 110, backgroundColor: theme.background }}
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.background }}>
+      <FlatList
+        data={apiFeed}
+        keyExtractor={(item: any, index) => `${item.id}-${index}`}
+        contentContainerStyle={{ padding: 20, paddingBottom: 110, backgroundColor: theme.background }}
       onRefresh={() => {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         refetchFeed();
@@ -98,17 +104,17 @@ export default function ExploreScreen() {
           <View style={{ paddingTop: 60, paddingHorizontal: 20, paddingBottom: 15, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', zIndex: 10 }}>
             <View>
               <Text style={{ color: theme.textMuted, fontFamily: 'Montserrat_600SemiBold', fontSize: 13, textTransform: 'uppercase', letterSpacing: 1 }}>
-                {selectedUniversity?.city || 'YOUR CAMPUS'}
+                {userCity || 'YOUR CAMPUS'}
               </Text>
               <Text style={{ color: theme.text, fontFamily: 'Montserrat_700Bold', fontSize: 24, marginTop: 2 }}>
-                {selectedUniversity?.name || 'CampusHub'}
+                {selectedUniversityFull || selectedUniversity || 'uniVerse'}
               </Text>
             </View>
             <View style={{ flexDirection: 'row', gap: 12 }}>
               <Pressable onPress={() => { Haptics.selectionAsync(); router.push('/ai-assistant'); }} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: theme.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: theme.border }}>
                 <Ionicons name="sparkles" size={20} color={theme.accent} />
               </Pressable>
-              <Pressable onPress={() => { Haptics.selectionAsync(); setIsSearchActive(true); }} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: theme.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: theme.border }}>
+              <Pressable onPress={() => { Haptics.selectionAsync(); router.push('/search'); }} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: theme.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: theme.border }}>
                 <Ionicons name="search" size={20} color={theme.text} />
               </Pressable>
             </View>
@@ -116,7 +122,13 @@ export default function ExploreScreen() {
 
           {/* Map Experience */}
           <View style={{ paddingHorizontal: 20 }}>
-            <InteractiveMap pins={mapPins} />
+            <InteractiveMap
+              pins={mapPins}
+              onPinPress={(pin) => {
+                Haptics.selectionAsync();
+                router.push({ pathname: '/search', params: { q: pin.title } });
+              }}
+            />
             <View style={{ position: 'absolute', bottom: 16, right: 36, left: 36, flexDirection: 'row', gap: 8 }}>
               <LinearGradient colors={campusGradient} style={{ paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, flexDirection: 'row', alignItems: 'center', gap: 6, shadowColor: '#000', shadowOpacity: 0.2, shadowOffset: { width: 0, height: 4 }, shadowRadius: 8 }}>
                 <Ionicons name="people" size={14} color="#fff" />
@@ -184,7 +196,7 @@ export default function ExploreScreen() {
                       borderWidth: 1, borderColor: isActive ? category.gradient[0] : theme.border,
                       flexDirection: 'row', alignItems: 'center', gap: 6
                     }}>
-                      <Ionicons name={category.icon as any} size={14} color={isActive ? '#fff' : theme.textMuted} />
+                      <Ionicons name={(category as any).icon ?? 'grid-outline'} size={14} color={isActive ? '#fff' : theme.textMuted} />
                       <Text style={{ color: isActive ? '#fff' : theme.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>
                         {category.label}
                       </Text>
@@ -217,23 +229,31 @@ export default function ExploreScreen() {
           )}
 
           {/* Trending Near You */}
-          {trendingHostelsData?.pages[0]?.posts?.length > 0 && (
+          {((trendingHostelsData?.pages?.[0]?.posts?.length ?? 0) > 0) && (
             <View>
               <SectionHeader title="Trending Hostels" subtitle={`Top rated stays near ${selectedUniversity || 'campus'}`} action="See all" />
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 14, paddingBottom: 6 }}>
-                {trendingHostelsData.pages[0].posts.map((place: any) => (
-                  <TrendingCard key={place.id} item={place} />
+                {(trendingHostelsData?.pages?.[0]?.posts ?? []).map((place: any) => (
+                  <TrendingCard
+                    key={place.id}
+                    item={place}
+                    onPress={() => router.push({ pathname: '/search', params: { q: place.title } })}
+                  />
                 ))}
               </ScrollView>
             </View>
           )}
 
-          {trendingFoodData?.pages[0]?.posts?.length > 0 && (
+          {((trendingFoodData?.pages?.[0]?.posts?.length ?? 0) > 0) && (
             <View>
               <SectionHeader title="Trending Food Places" subtitle="Highest hygiene & taste scores nearby." action="See all" />
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 14, paddingBottom: 6 }}>
-                {trendingFoodData.pages[0].posts.map((place: any) => (
-                  <TrendingCard key={place.id} item={place} />
+                {(trendingFoodData?.pages?.[0]?.posts ?? []).map((place: any) => (
+                  <TrendingCard
+                    key={place.id}
+                    item={place}
+                    onPress={() => router.push({ pathname: '/search', params: { q: place.title } })}
+                  />
                 ))}
               </ScrollView>
             </View>
@@ -270,6 +290,7 @@ export default function ExploreScreen() {
           </View>
         ) : null
       }
-    />
+      />
+    </SafeAreaView>
   );
 }

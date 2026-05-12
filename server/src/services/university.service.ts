@@ -57,7 +57,7 @@ export async function searchUniversitiesFromNominatim(query: string): Promise<Un
 
   const response = await fetch(`${NOMINATIM_BASE}?${params}`, {
     headers: {
-      'User-Agent': 'CampusHub/1.0 (contact@campushub.app)',
+      'User-Agent': 'uniVerse/1.0 (contact@universe.app)',
       'Accept-Language': 'en',
     },
   });

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Pressable, Dimensions, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Dimensions, ActivityIndicator, Alert } from 'react-native';
 import { Image } from 'expo-image';
 import { Stack } from 'expo-router';
 import { useQuery, useMutation } from '@tanstack/react-query';
@@ -33,8 +33,7 @@ export default function RoommatesScreen() {
     },
     onSuccess: (data) => {
       if (data.match) {
-        // Show match modal
-        alert("It's a match!");
+        Alert.alert("It's a match!", 'You can now start a roommate conversation.');
       }
     }
   });
@@ -63,7 +62,7 @@ export default function RoommatesScreen() {
                 key={profile._id}
                 profile={profile}
                 isFirst={isFirst}
-                onSwipe={(direction) => {
+                onSwipe={(direction: 'right' | 'left') => {
                   swipe({ targetUserId: profile.userId._id, action: direction === 'right' ? 'right' : 'left' });
                   setCurrentIndex((prev) => prev + 1);
                 }}

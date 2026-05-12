@@ -1,4 +1,4 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { httpClient } from '@/lib/api/http';
 
 export interface Alert {
@@ -43,5 +43,33 @@ export const useAlerts = () => {
     },
     initialPageParam: 1,
     staleTime: 1000 * 30, // 30 seconds
+  });
+};
+
+export const useMarkAlertRead = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (alertId: string) => {
+      const response = await httpClient.post(`/alerts/${alertId}/read`);
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['alerts'] });
+    },
+  });
+};
+
+export const useMarkAllAlertsRead = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async () => {
+      const response = await httpClient.post('/alerts/read-all');
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['alerts'] });
+    },
   });
 };

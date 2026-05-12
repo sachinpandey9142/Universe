@@ -32,8 +32,8 @@ export const darkTheme = {
   shadow: 'rgba(0, 0, 0, 0.45)',
 };
 
-export const campusGradient = ['#4F46E5', '#7C3AED', '#06B6D4'];
-export const campusGlow = ['rgba(79, 70, 229, 0.36)', 'rgba(0, 212, 255, 0.22)'];
+export const campusGradient = ['#4F46E5', '#7C3AED', '#06B6D4'] as const;
+export const campusGlow = ['rgba(79, 70, 229, 0.36)', 'rgba(0, 212, 255, 0.22)'] as const;
 
 export type ThemeName = 'light' | 'dark';
 

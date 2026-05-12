@@ -1,4 +1,4 @@
-import { ScrollView, Text, View, Pressable } from 'react-native';
+import { ScrollView, Text, View, Pressable, Modal, TextInput, Share, ActivityIndicator, Alert } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
@@ -6,11 +6,21 @@ import { useAppStore } from '@/store/useAppStore';
 import { getTheme } from '@/theme/tokens';
 import { AnimatedPressable } from './AnimatedPressable';
 import { BadgeChip } from './BadgeChip';
+import { useCreateComment, useHypePost, useSavePost } from '@/hooks/usePost';
 
 export function PostCard({ post }: { post: any }) {
   const theme = getTheme(useAppStore((state) => state.theme));
+  const [commentText, setCommentText] = useState('');
+  const [commentOpen, setCommentOpen] = useState(false);
   const [hyped, setHyped] = useState(false);
+  const [saved, setSaved] = useState(false);
   const [hypeCount, setHypeCount] = useState<number>(post.hype ?? post.hypeCount ?? 0);
+  const [commentCount, setCommentCount] = useState<number>(post.comments ?? post.commentCount ?? post.replies ?? 0);
+  const [saveCount, setSaveCount] = useState<number>(post.saveCount ?? 0);
+
+  const { mutateAsync: hypePost, isPending: isHypePending } = useHypePost();
+  const { mutateAsync: savePost, isPending: isSavePending } = useSavePost();
+  const { mutateAsync: createComment, isPending: isCommentPending } = useCreateComment();
 
   // Normalize author: can be string (mock) or object (API)
   const authorName = typeof post.author === 'string' ? post.author : post.author?.username ?? 'Student';
@@ -19,22 +29,80 @@ export function PostCard({ post }: { post: any }) {
   // Normalize media: can be string[] (mock) or mediaUrls (API)
   const mediaList: string[] = post.media ?? post.mediaUrls ?? [];
 
-  // Normalize counts
-  const commentCount = post.comments ?? post.commentCount ?? post.replies ?? 0;
-  const saveCount = post.saveCount ?? 0;
-
   // Normalize type label
   const typeLabel = post.type ?? 'Post';
 
   // Normalize timestamp
   const timeLabel = post.timestamp ?? (post.createdAt ? new Date(post.createdAt).toLocaleDateString() : '');
 
-  const handleHype = () => {
+  const postId = post.id ?? post._id;
+
+  const handleHype = async () => {
+    if (!postId || isHypePending) return;
+
     setHyped((prev) => {
       const next = !prev;
       setHypeCount((c) => next ? c + 1 : c - 1);
       return next;
     });
+
+    try {
+      await hypePost(postId);
+    } catch {
+      setHyped((prev) => {
+        const next = !prev;
+        setHypeCount((c) => next ? c + 1 : c - 1);
+        return next;
+      });
+      Alert.alert('Could not update hype', 'Please try again.');
+    }
+  };
+
+  const handleSave = async () => {
+    if (!postId || isSavePending) return;
+
+    setSaved((prev) => {
+      const next = !prev;
+      setSaveCount((c) => next ? c + 1 : Math.max(0, c - 1));
+      return next;
+    });
+
+    try {
+      await savePost(postId);
+    } catch {
+      setSaved((prev) => {
+        const next = !prev;
+        setSaveCount((c) => next ? c + 1 : Math.max(0, c - 1));
+        return next;
+      });
+      Alert.alert('Could not save post', 'Please try again.');
+    }
+  };
+
+  const handleShare = async () => {
+    try {
+      await Share.share({
+        message: `${authorName}: ${post.caption}`,
+      });
+    } catch {
+      Alert.alert('Share failed', 'Unable to open share options right now.');
+    }
+  };
+
+  const handleSubmitComment = async () => {
+    if (!postId || !commentText.trim() || isCommentPending) return;
+
+    const value = commentText.trim();
+    setCommentText('');
+    setCommentCount((count) => count + 1);
+
+    try {
+      await createComment({ postId, body: value });
+      setCommentOpen(false);
+    } catch {
+      setCommentCount((count) => Math.max(0, count - 1));
+      Alert.alert('Comment failed', 'Please try again.');
+    }
   };
 
   return (
@@ -110,12 +178,67 @@ export function PostCard({ post }: { post: any }) {
             </View>
           </AnimatedPressable>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-            <Action icon="chatbubble-outline" label={commentCount} color={theme.textMuted} />
-            <Action icon="bookmark-outline" label={saveCount} color={theme.accent} />
-            <Action icon="share-social-outline" label="Share" color={theme.textMuted} />
+            <Action icon="chatbubble-outline" label={commentCount} color={theme.textMuted} onPress={() => setCommentOpen(true)} />
+            <Action
+              icon={saved ? 'bookmark' : 'bookmark-outline'}
+              label={saveCount}
+              color={saved ? theme.accent : theme.textMuted}
+              onPress={handleSave}
+              isLoading={isSavePending}
+            />
+            <Action icon="share-social-outline" label="Share" color={theme.textMuted} onPress={handleShare} />
           </View>
         </View>
       </View>
+
+      <Modal visible={commentOpen} animationType="slide" transparent onRequestClose={() => setCommentOpen(false)}>
+        <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)' }}>
+          <View style={{ backgroundColor: theme.background, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 16, gap: 12 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Text style={{ color: theme.text, fontFamily: 'Montserrat_700Bold', fontSize: 16 }}>Add comment</Text>
+              <Pressable onPress={() => setCommentOpen(false)}>
+                <Ionicons name="close" size={22} color={theme.textMuted} />
+              </Pressable>
+            </View>
+            <TextInput
+              placeholder="Write a comment..."
+              placeholderTextColor={theme.textMuted}
+              value={commentText}
+              onChangeText={setCommentText}
+              multiline
+              style={{
+                minHeight: 96,
+                borderWidth: 1,
+                borderColor: theme.border,
+                borderRadius: 14,
+                padding: 12,
+                color: theme.text,
+                textAlignVertical: 'top',
+                fontFamily: 'Inter_400Regular',
+              }}
+            />
+            <Pressable
+              onPress={handleSubmitComment}
+              disabled={!commentText.trim() || isCommentPending}
+              style={{
+                height: 46,
+                borderRadius: 14,
+                backgroundColor: commentText.trim() ? theme.accent : theme.surface,
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderWidth: 1,
+                borderColor: theme.border,
+              }}
+            >
+              {isCommentPending ? (
+                <ActivityIndicator color="#fff" size="small" />
+              ) : (
+                <Text style={{ color: commentText.trim() ? '#fff' : theme.textMuted, fontFamily: 'Inter_600SemiBold' }}>Post Comment</Text>
+              )}
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -129,10 +252,22 @@ function Metric({ label, value, accent, theme }: { label: string; value: string;
   );
 }
 
-function Action({ icon, label, color }: { icon: keyof typeof Ionicons.glyphMap; label: number | string; color: string }) {
+function Action({
+  icon,
+  label,
+  color,
+  onPress,
+  isLoading,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  label: number | string;
+  color: string;
+  onPress?: () => void;
+  isLoading?: boolean;
+}) {
   return (
-    <Pressable style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-      <Ionicons name={icon} size={18} color={color} />
+    <Pressable style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }} onPress={onPress} disabled={isLoading}>
+      {isLoading ? <ActivityIndicator size="small" color={color} /> : <Ionicons name={icon} size={18} color={color} />}
       <Text style={{ color, fontFamily: 'Inter_600SemiBold', fontSize: 12 }}>{label}</Text>
     </Pressable>
   );

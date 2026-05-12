@@ -12,6 +12,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 
 export default function EventsScreen() {
   const theme = getTheme(useAppStore((state) => state.theme));
+  const userId = useAppStore((state) => state.user?.id);
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<string>('upcoming');
 
@@ -38,7 +39,10 @@ export default function EventsScreen() {
     const startDate = new Date(item.startDate);
     const day = startDate.getDate();
     const month = startDate.toLocaleString('default', { month: 'short' });
-    const isAttending = item.attendees.includes('my-user-id'); // Ideally we get my user ID from context
+    const isAttending = (item.attendees ?? []).some((att: any) => {
+      const id = typeof att === 'string' ? att : att?._id;
+      return String(id) === String(userId);
+    });
 
     return (
       <Pressable style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]} onPress={() => router.push(`/events/${item._id}`)}>
@@ -64,7 +68,10 @@ export default function EventsScreen() {
             </View>
             <Pressable 
               style={[styles.rsvpBtn, { backgroundColor: isAttending ? theme.surface : theme.accent, borderColor: theme.accent, borderWidth: 1 }]}
-              onPress={() => rsvp(item._id)}
+              onPress={(event) => {
+                event.stopPropagation();
+                rsvp(item._id);
+              }}
             >
               <Text style={{ color: isAttending ? theme.accent : '#fff', fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>
                 {isAttending ? 'Attending' : 'RSVP'}
@@ -94,6 +101,7 @@ export default function EventsScreen() {
       ) : (
         <FlatList
           data={events}
+          keyExtractor={(item: any) => item._id}
           contentContainerStyle={{ padding: 16, gap: 16 }}
           renderItem={renderEvent}
         />

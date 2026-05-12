@@ -22,7 +22,7 @@ services:
     environment:
       NODE_ENV: development
       PORT: 4000
-      MONGO_URI: mongodb://mongo:27017/campushub
+      MONGO_URI: mongodb://mongo:27017/universe
       REDIS_URL: redis://redis:6379
       JWT_ACCESS_SECRET: replace-with-a-long-secret
       JWT_REFRESH_SECRET: replace-with-a-long-refresh-secret

@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getMarketplaceItems, createMarketplaceItem, getMarketplaceItem } from '../../controllers/marketplace.controller';
+import { getMarketplaceItems, createMarketplaceItem, getMarketplaceItem, updateMarketplaceItem, deleteMarketplaceItem } from '../../controllers/marketplace.controller';
 import { authenticate } from '../../middleware/auth.middleware';
 import { validate } from '../../middleware/validate.middleware';
 import { z } from 'zod';
@@ -28,3 +28,5 @@ const createItemSchema = z.object({
 marketplaceRouter.get('/', getMarketplaceItems);
 marketplaceRouter.post('/', validate(createItemSchema), createMarketplaceItem);
 marketplaceRouter.get('/:id', getMarketplaceItem);
+marketplaceRouter.patch('/:id', updateMarketplaceItem);
+marketplaceRouter.delete('/:id', deleteMarketplaceItem);

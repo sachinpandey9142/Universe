@@ -2,18 +2,19 @@ import { Response } from 'express';
 import { asyncHandler } from '../utils/asyncHandler';
 import { AuthenticatedRequest } from '../middleware/auth.middleware';
 import { StoryModel } from '../models/Story';
+import mongoose from 'mongoose';
 
 // Get grouped stories by user for the campus
 export const getCampusStories = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   const universityId = req.user?.universityId;
 
-  if (!universityId) {
+  if (!universityId || !mongoose.Types.ObjectId.isValid(universityId)) {
     return res.status(400).json({ success: false, message: 'University context required' });
   }
 
   // Aggregate stories grouped by author
   const stories = await StoryModel.aggregate([
-    { $match: { universityId: { $toObjectId: universityId }, expiresAt: { $gt: new Date() } } },
+    { $match: { universityId: new mongoose.Types.ObjectId(universityId), expiresAt: { $gt: new Date() } } },
     { $sort: { createdAt: 1 } },
     {
       $group: {

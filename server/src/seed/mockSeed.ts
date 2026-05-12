@@ -41,14 +41,14 @@ export const seedUsers = [
   {
     username: 'aarav',
     fullName: 'Aarav Singh',
-    email: 'aarav@campushub.edu',
+    email: 'aarav@universe.edu',
     password: 'Password@123',
     universityCode: 'LPU',
   },
   {
     username: 'nisha',
     fullName: 'Nisha Verma',
-    email: 'nisha@campushub.edu',
+    email: 'nisha@universe.edu',
     password: 'Password@123',
     universityCode: 'DU',
   },

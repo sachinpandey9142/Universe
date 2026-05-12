@@ -1,4 +1,5 @@
-import { ScrollView, Switch, Text, View, ActivityIndicator, Pressable } from 'react-native';
+import { ScrollView, Switch, Text, View, ActivityIndicator, Pressable, RefreshControl } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useAppStore } from '@/store/useAppStore';
@@ -14,10 +15,12 @@ export default function ProfileScreen() {
   const themeName = useAppStore((state) => state.theme);
   const theme = getTheme(themeName);
   const setTheme = useAppStore((state) => state.setTheme);
+  const notificationsEnabled = useAppStore((state) => state.notificationsEnabled);
+  const setNotificationsEnabled = useAppStore((state) => state.setNotificationsEnabled);
   const { logout, isLoggingOut } = useAuth();
 
-  const { data: profile, isLoading: isProfileLoading } = useProfile();
-  const { data: stats, isLoading: isStatsLoading } = useProfileStats();
+  const { data: profile, isLoading: isProfileLoading, refetch: refetchProfile, isRefetching: isRefetchingProfile } = useProfile();
+  const { data: stats, isLoading: isStatsLoading, refetch: refetchStats, isRefetching: isRefetchingStats } = useProfileStats();
 
   if (isProfileLoading || isStatsLoading) {
     return (
@@ -35,20 +38,28 @@ export default function ProfileScreen() {
     });
   };
 
+  const handleRefresh = () => {
+    refetchProfile();
+    refetchStats();
+  };
+
   return (
-    <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 60, paddingBottom: 120, backgroundColor: theme.background, gap: 24 }}>
+    <ScrollView
+      refreshControl={<RefreshControl refreshing={isRefetchingProfile || isRefetchingStats} onRefresh={handleRefresh} tintColor={theme.accent} />}
+      contentContainerStyle={{ padding: 20, paddingBottom: 120, paddingTop: 20, backgroundColor: theme.background, gap: 24 }}
+    >
       <View style={{ alignItems: 'center', gap: 16 }}>
-        <View style={{ width: 110, height: 110, borderRadius: 36, backgroundColor: theme.accentSoft, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: theme.accent }}>
+        <Pressable onPress={() => router.push('/search')} style={{ width: 110, height: 110, borderRadius: 36, backgroundColor: theme.accentSoft, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: theme.accent }}>
           <Text style={{ color: theme.accent, fontFamily: 'Montserrat_700Bold', fontSize: 36 }}>
             {profile?.username?.[0]?.toUpperCase() || 'A'}
           </Text>
-        </View>
+        </Pressable>
         <View style={{ alignItems: 'center', gap: 6 }}>
           <Text style={{ color: theme.text, fontFamily: 'Montserrat_700Bold', fontSize: 30 }}>
             {profile?.username || 'User'}
           </Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <BadgeChip label={profile?.level || 'Freshman'} />
+            <BadgeChip label={String(profile?.level || 'Freshman')} />
             {(profile?.credibility ?? 0) > 80 && (
               <BadgeChip label="Trusted contributor" active />
             )}
@@ -62,7 +73,9 @@ export default function ProfileScreen() {
         <View style={{ padding: 16, gap: 14 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <Text style={{ color: theme.text, fontFamily: 'Montserrat_700Bold', fontSize: 18 }}>Profile settings</Text>
-            <Ionicons name="settings-outline" size={20} color={theme.accent} />
+            <Pressable onPress={handleRefresh}>
+              <Ionicons name="refresh-outline" size={20} color={theme.accent} />
+            </Pressable>
           </View>
           <SettingRow
             label="Dark mode"
@@ -70,7 +83,13 @@ export default function ProfileScreen() {
             onValueChange={() => setTheme(themeName === 'dark' ? 'light' : 'dark')}
             theme={theme}
           />
-          <SettingRow label="Push notifications" value={true} onValueChange={() => undefined} theme={theme} />
+          <SettingRow label="Push notifications" value={notificationsEnabled} onValueChange={setNotificationsEnabled} theme={theme} />
+          <Pressable onPress={() => router.push('/search')}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12 }}>
+              <Text style={{ color: theme.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>Saved posts & activity</Text>
+              <Ionicons name="chevron-forward" size={20} color={theme.textMuted} />
+            </View>
+          </Pressable>
           <Pressable onPress={handleLogout} disabled={isLoggingOut}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12 }}>
               <Text style={{ color: '#EF4444', fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>
@@ -148,7 +167,7 @@ export default function ProfileScreen() {
           <Text style={{ color: theme.textMuted, fontFamily: 'Inter_400Regular' }}>No achievements unlocked yet</Text>
         )}
       </View>
-    </ScrollView>
+      </ScrollView>
   );
 }
 

@@ -76,7 +76,7 @@ export async function seedDatabase() {
     universityId: lpu?._id ?? universities[0]._id,
     title: 'Freshers Hub',
     members: users.map((item) => item._id),
-    latestMessage: 'Welcome to CampusHub.',
+    latestMessage: 'Welcome to uniVerse.',
     latestMessageAt: new Date(),
   });
 

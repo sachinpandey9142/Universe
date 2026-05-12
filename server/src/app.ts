@@ -22,7 +22,7 @@ export function createApp() {
   app.use(apiRateLimit);
 
   app.get('/', (_req, res) => {
-    res.json({ success: true, service: 'CampusHub API', version: 'v1' });
+    res.json({ success: true, service: 'uniVerse API', version: 'v1' });
   });
 
   app.use('/api/v1', v1Router);

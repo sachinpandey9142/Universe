@@ -15,7 +15,7 @@ interface MapPin {
   rating?: number;
 }
 
-export function InteractiveMap({ pins }: { pins: MapPin[] }) {
+export function InteractiveMap({ pins, onPinPress }: { pins: MapPin[]; onPinPress?: (pin: MapPin) => void }) {
   const theme = getTheme(useAppStore((state) => state.theme));
   const { campusLatitude, campusLongitude } = useAppStore();
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
@@ -53,7 +53,7 @@ export function InteractiveMap({ pins }: { pins: MapPin[] }) {
     if (type === 'Hostel Review') return theme.success;
     if (type === 'Food Review') return '#F97316';
     if (type === 'Event Post') return '#EC4899';
-    return theme.primary;
+    return theme.accent;
   };
 
   const getPinIcon = (type: string) => {
@@ -91,6 +91,7 @@ export function InteractiveMap({ pins }: { pins: MapPin[] }) {
           <Marker
             key={pin.id}
             coordinate={{ latitude: pin.latitude, longitude: pin.longitude }}
+            onPress={() => onPinPress?.(pin)}
           >
             <View style={{ backgroundColor: getPinColor(pin.type), padding: 6, borderRadius: 16, borderWidth: 2, borderColor: '#fff' }}>
               <Ionicons name={getPinIcon(pin.type)} size={12} color="#fff" />

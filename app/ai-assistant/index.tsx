@@ -64,8 +64,15 @@ export default function AiAssistantScreen() {
             key={idx} 
             style={[styles.contextCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
             onPress={() => {
-              if (contextData.type === 'marketplace') router.push(`/marketplace/${item._id}`);
-              // add other routing
+              if (contextData.type === 'marketplace' && item._id) {
+                router.push(`/marketplace/${item._id}`);
+                return;
+              }
+              if (contextData.type === 'events' && item._id) {
+                router.push(`/events/${item._id}`);
+                return;
+              }
+              router.push({ pathname: '/search', params: { q: item.title || item.name } });
             }}
           >
             <Text style={{ color: theme.text, fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>

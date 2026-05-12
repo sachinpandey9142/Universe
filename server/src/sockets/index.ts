@@ -3,6 +3,7 @@ import { Server as SocketIOServer } from 'socket.io';
 import { env } from '../config/env';
 import { MessageModel } from '../models/Message';
 import { NotificationModel } from '../models/Notification';
+import { CommunityMessageModel } from '../models/CommunityMessage';
 
 export function createSocketServer(server: HttpServer) {
   const io = new SocketIOServer(server, {
@@ -51,6 +52,56 @@ export function createSocketServer(server: HttpServer) {
 
     socket.on('presence:update', ({ userId, online }) => {
       io.emit('presence:update', { userId, online });
+    });
+
+    socket.on('community:join', ({ communityId, channelId }) => {
+      socket.join(`community:${communityId}`);
+      if (channelId) socket.join(`community:${communityId}:channel:${channelId}`);
+      socket.emit('community:joined', { communityId, channelId });
+    });
+
+    socket.on('community:leave', ({ communityId, channelId }) => {
+      socket.leave(`community:${communityId}`);
+      if (channelId) socket.leave(`community:${communityId}:channel:${channelId}`);
+    });
+
+    socket.on('community:typing', ({ communityId, channelId, isTyping }) => {
+      socket.to(`community:${communityId}:channel:${channelId}`).emit('community:typing', {
+        communityId,
+        channelId,
+        isTyping,
+        socketId: socket.id,
+      });
+    });
+
+    socket.on('community:message:new', async ({ communityId, channelId, senderId, content, attachments, replyTo, mentions }) => {
+      const message = await CommunityMessageModel.create({
+        community: communityId,
+        channel: channelId,
+        sender: senderId,
+        content,
+        attachments: attachments ?? [],
+        replyTo,
+        mentions: mentions ?? [],
+      });
+
+      const hydrated = await CommunityMessageModel.findById(message._id)
+        .populate('sender', 'username fullName avatarUrl level')
+        .populate('replyTo', 'content sender createdAt')
+        .lean();
+
+      io.to(`community:${communityId}:channel:${channelId}`).emit('community:message:new', hydrated);
+      io.to(`community:${communityId}`).emit('community:activity', { communityId, messageCount: 1 });
+    });
+
+    socket.on('community:message:reaction', ({ communityId, channelId, messageId, emoji, userId }) => {
+      socket.to(`community:${communityId}:channel:${channelId}`).emit('community:message:reaction', {
+        communityId,
+        channelId,
+        messageId,
+        emoji,
+        userId,
+      });
     });
   });
 

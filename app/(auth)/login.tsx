@@ -23,7 +23,7 @@ export default function LoginScreen() {
       { email, password },
       {
         onSuccess: () => {
-          router.replace('/(tabs)/explore');
+          router.replace('/(tabs)/pulse');
         },
         onError: (error: any) => {
           Alert.alert('Login failed', error?.message || 'Invalid credentials');
@@ -82,7 +82,7 @@ export default function LoginScreen() {
       </Pressable>
 
       <Pressable onPress={() => router.push('/(auth)/signup')} style={{ alignSelf: 'center', paddingVertical: 12 }}>
-        <Text style={{ color: theme.accent, fontFamily: 'Inter_600SemiBold' }}>Create a CampusHub account</Text>
+        <Text style={{ color: theme.accent, fontFamily: 'Inter_600SemiBold' }}>Create a uniVerse account</Text>
       </Pressable>
     </View>
   );

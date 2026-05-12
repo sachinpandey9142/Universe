@@ -1,6 +1,6 @@
-# CampusHub
+# uniVerse
 
-CampusHub is a React Native + Expo Router prototype with a custom Node.js + Express.js + MongoDB + Socket.IO backend for a student-first local discovery app.
+uniVerse is a React Native + Expo Router app with a custom Node.js + Express.js + MongoDB + Socket.IO backend for a student-first local discovery ecosystem.
 
 ## Stack
 

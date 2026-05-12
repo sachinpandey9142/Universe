@@ -3,14 +3,15 @@ import { httpClient } from '@/lib/api/http';
 
 export interface CreatePostData {
   caption: string;
-  type: 'hostel' | 'foodplace' | 'event' | 'general';
-  mediaUrls?: string[];
-  location?: {
-    name: string;
-    latitude: number;
-    longitude: number;
-  };
-  recipientId?: string;
+  type: 'Hostel Review' | 'Food Review' | 'Rental Recommendation' | 'Event Post' | 'Scam Alert' | 'General Social Post';
+  media?: string[];
+  tags?: string[];
+  priceLabel?: string;
+  locationName?: string;
+  latitude?: number;
+  longitude?: number;
+  city?: string;
+  state?: string;
 }
 
 export interface CreateCommentData {

@@ -29,10 +29,13 @@ export const me = asyncHandler(async (req: AuthenticatedRequest, res: Response) 
     email: user.email,
     avatar: user.avatarUrl,
     university: user.universityId._id?.toString(),
+    universityName: user.universityName,
+    universityShortName: user.universityShortName,
     xp: user.xp,
     level: user.level,
     credibility: user.credibilityScore,
     bio: user.bio,
+    badges: user.badges || [],
   });
 });
 
@@ -89,10 +92,12 @@ export const getUserProfile = asyncHandler(async (req: Request, res: Response) =
     username: user.username,
     avatar: user.avatarUrl,
     university: (user.universityId as any)?.name,
+    universityShortName: user.universityShortName,
     xp: user.xp,
     level: user.level,
     credibility: user.credibilityScore,
     bio: user.bio,
+    badges: user.badges || [],
     postsCount,
     commentsCount,
   });

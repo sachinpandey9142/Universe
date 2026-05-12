@@ -1,6 +1,6 @@
 import {
   View, Text, TextInput, Pressable, FlatList,
-  ActivityIndicator, Animated, Easing,
+  ActivityIndicator, Animated, Easing, Keyboard,
 } from 'react-native';
 import { useState, useRef, useEffect } from 'react';
 import { Ionicons } from '@expo/vector-icons';
@@ -42,10 +42,20 @@ export function UniversityPicker({ onSelect, placeholder = 'Search your universi
   }, [showDropdown]);
 
   const handleSelect = (uni: UniversitySuggestion) => {
-    setSelectedUni(uni);
-    setQuery(uni.name);
+    // Normalize numeric fields in case API returns strings
+    const normalized: UniversitySuggestion = {
+      ...uni,
+      latitude: Number((uni as any).latitude),
+      longitude: Number((uni as any).longitude),
+      shortName: uni.shortName ?? '',
+    } as UniversitySuggestion;
+
+    setSelectedUni(normalized);
+    setQuery(normalized.name);
+    // Dismiss keyboard and close dropdown smoothly
+    Keyboard.dismiss();
     setIsFocused(false);
-    onSelect(uni);
+    onSelect(normalized);
   };
 
   const handleClear = () => {
@@ -72,7 +82,7 @@ export function UniversityPicker({ onSelect, placeholder = 'Search your universi
           value={query}
           onChangeText={(text) => { setQuery(text); if (selectedUni) setSelectedUni(null); }}
           onFocus={() => setIsFocused(true)}
-          onBlur={() => setTimeout(() => setIsFocused(false), 200)}
+          onBlur={() => setIsFocused(false)}
           placeholder={placeholder}
           placeholderTextColor={theme.textMuted}
           style={{ flex: 1, color: theme.text, fontFamily: 'Inter_400Regular', fontSize: 15 }}
@@ -126,8 +136,13 @@ export function UniversityPicker({ onSelect, placeholder = 'Search your universi
                 <Pressable
                   onPress={() => handleSelect(item)}
                   style={({ pressed }) => ({
-                    flexDirection: 'row', alignItems: 'center', gap: 12,
-                    paddingHorizontal: 16, paddingVertical: 14,
+                    width: '100%',
+                    alignSelf: 'stretch',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 12,
+                    paddingHorizontal: 16,
+                    paddingVertical: 14,
                     backgroundColor: pressed ? theme.accentSoft : 'transparent',
                     borderBottomWidth: index < (data?.results ?? []).length - 1 ? 1 : 0,
                     borderBottomColor: theme.border,

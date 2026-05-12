@@ -9,7 +9,7 @@ type ApiResponse<T> = {
   item?: T;
 };
 
-export type CampusHubBackend = {
+export type UniverseBackend = {
   provider: BackendProvider;
   getExploreFeed: () => Promise<typeof posts>;
   getTrendingPlaces: () => Promise<typeof trendingPlaces>;
@@ -29,7 +29,7 @@ async function fetchOrFallback<T>(path: string, fallback: T): Promise<T> {
   }
 }
 
-export const campusHubBackend: CampusHubBackend = {
+export const universeBackend: UniverseBackend = {
   provider,
   async getExploreFeed() {
     return fetchOrFallback('/feed', posts);

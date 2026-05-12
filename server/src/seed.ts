@@ -6,7 +6,7 @@ dotenv.config();
 
 async function seed() {
   try {
-    await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/campushub');
+    await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/universe');
     console.log('Connected to MongoDB');
 
     const existing = await UniversityModel.findOne({ code: 'TEST' });

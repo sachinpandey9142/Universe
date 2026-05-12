@@ -6,7 +6,7 @@ export default function AdminDashboard() {
     <div className="p-8 bg-gray-50 min-h-screen">
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">CampusHub HQ</h1>
+          <h1 className="text-3xl font-bold text-gray-900">uniVerse HQ</h1>
           <p className="text-gray-500 mt-1">Real-time ecosystem analytics & moderation.</p>
         </div>
         <div className="flex gap-4">

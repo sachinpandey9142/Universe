@@ -1,11 +1,11 @@
 export const logger = {
   info(message: string, meta?: unknown) {
-    console.info(`[CampusHub] ${message}`, meta ?? '');
+    console.info(`[uniVerse] ${message}`, meta ?? '');
   },
   warn(message: string, meta?: unknown) {
-    console.warn(`[CampusHub] ${message}`, meta ?? '');
+    console.warn(`[uniVerse] ${message}`, meta ?? '');
   },
   error(message: string, meta?: unknown) {
-    console.error(`[CampusHub] ${message}`, meta ?? '');
+    console.error(`[uniVerse] ${message}`, meta ?? '');
   },
 };

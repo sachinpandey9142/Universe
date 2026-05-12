@@ -20,8 +20,8 @@ export default function SplashScreen() {
         await new Promise((resolve) => setTimeout(resolve, 1000));
 
         if (hasTokens) {
-          // User is logged in, redirect to explore screen
-          router.replace('/(tabs)/explore');
+          // User is logged in, redirect to the main Pulse screen
+          router.replace('/(tabs)/pulse');
         } else {
           // User is not logged in, show onboarding
           router.replace('/(auth)/onboarding');
@@ -57,7 +57,7 @@ export default function SplashScreen() {
           <Ionicons name="location" size={42} color={theme.accent} />
         </View>
         <Text style={{ color: theme.text, fontFamily: 'Montserrat_700Bold', fontSize: 34, letterSpacing: -0.6 }}>
-          CampusHub
+          uniVerse
         </Text>
         <Text
           style={{

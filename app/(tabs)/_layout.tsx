@@ -7,7 +7,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { getTheme } from '@/theme/tokens';
 
 const tabConfig = [
-  { name: 'explore', title: 'Explore', icon: 'compass-outline' },
+  { name: 'pulse', title: 'Pulse', icon: 'flash-outline' },
   { name: 'community', title: 'Community', icon: 'people-outline' },
   { name: 'add', title: 'Add Post', icon: 'add-circle-outline', center: true },
   { name: 'alerts', title: 'Alerts', icon: 'alert-circle-outline' },
@@ -43,7 +43,7 @@ export default function TabsLayout() {
           key={tab.name}
           name={tab.name}
           options={{
-            tabBarButton: (props) => <FloatingTabButton {...props} label={tab.title} icon={tab.icon} center={tab.center} accent={theme.accent} />,
+            tabBarButton: (props) => <FloatingTabButton {...props} label={tab.title} icon={tab.icon} center={(tab as any).center} accent={theme.accent} />,
           }}
         />
       ))}

@@ -1,2 +1,2 @@
-export { campusHubBackend } from './client';
-export type { BackendProvider, CampusHubBackend } from './client';
+export { universeBackend } from './client';
+export type { BackendProvider, UniverseBackend } from './client';

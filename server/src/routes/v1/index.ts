@@ -15,6 +15,10 @@ import { aiRouter } from './ai.routes';
 import { eventRouter } from './event.routes';
 import { monetizationRouter } from './monetization.routes';
 import { leaderboardRouter } from './leaderboard.routes';
+import { reelRouter } from './reel.routes';
+import { pulseRouter } from './pulse.routes';
+import { personalizationRouter } from './personalization.routes';
+import { engagementRouter } from './engagement.routes';
 
 export const v1Router = Router();
 
@@ -30,6 +34,10 @@ v1Router.use('/ai', aiRouter);
 v1Router.use('/events', eventRouter);
 v1Router.use('/monetization', monetizationRouter);
 v1Router.use('/leaderboard', leaderboardRouter);
+v1Router.use('/reels', reelRouter);
+v1Router.use('/pulse', pulseRouter);
+v1Router.use('/personalization', personalizationRouter);
+v1Router.use('/engagement', engagementRouter);
 v1Router.use('/community', communityRouter);
 v1Router.use('/profile', profileRouter);
 v1Router.use('/alerts', alertsRouter);

@@ -96,7 +96,7 @@ export const useAppStore = create<AppState>()(
       setIsAuthenticated: (isAuthenticated) => set({ isAuthenticated }),
     }),
     {
-      name: 'campushub-state',
+      name: 'universe-state',
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (state) => ({
         theme: state.theme,

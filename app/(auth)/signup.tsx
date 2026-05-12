@@ -43,8 +43,8 @@ export default function SignupScreen() {
         universityCity: selectedUniversity.city,
         universityState: selectedUniversity.state,
         universityCountry: selectedUniversity.country,
-        universityLatitude: selectedUniversity.latitude,
-        universityLongitude: selectedUniversity.longitude,
+        universityLatitude: Number(selectedUniversity.latitude),
+        universityLongitude: Number(selectedUniversity.longitude),
         nominatimPlaceId: selectedUniversity.nominatimPlaceId,
       },
       {
@@ -90,16 +90,25 @@ export default function SignupScreen() {
               onSelect={(uni) => setSelectedUniversity(uni)}
               placeholder="Search your university..."
             />
-            {selectedUniversity && (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 14, backgroundColor: theme.success + '18' }}>
-                <Ionicons name="location" size={14} color={theme.success} />
-                <Text style={{ color: theme.success, fontFamily: 'Inter_500Medium', fontSize: 12, flex: 1 }}>
-                  {[selectedUniversity.city, selectedUniversity.state].filter(Boolean).join(', ')}
-                  {'  ·  '}
-                  {selectedUniversity.latitude.toFixed(4)}°N, {selectedUniversity.longitude.toFixed(4)}°E
-                </Text>
-              </View>
-            )}
+            {selectedUniversity && (() => {
+              const lat = Number(selectedUniversity.latitude ?? NaN);
+              const lng = Number(selectedUniversity.longitude ?? NaN);
+              const coordsValid = Number.isFinite(lat) && Number.isFinite(lng);
+
+              return (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 14, backgroundColor: theme.success + '18' }}>
+                  <Ionicons name="location" size={14} color={theme.success} />
+                  <Text style={{ color: theme.success, fontFamily: 'Inter_500Medium', fontSize: 12, flex: 1 }}>
+                    {[selectedUniversity.city, selectedUniversity.state].filter(Boolean).join(', ')}
+                    {coordsValid ? (
+                      <> {'  ·  '} {lat.toFixed(4)}°N, {lng.toFixed(4)}°E </>
+                    ) : (
+                      <> {'  ·  '} Coordinates unavailable </>
+                    )}
+                  </Text>
+                </View>
+              );
+            })()}
           </View>
 
           {/* Password */}
