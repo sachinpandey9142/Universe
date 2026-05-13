@@ -14,10 +14,14 @@ export default function AddPostScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 150, gap: 18 }}>
-        <View style={{ marginTop: 10 }}>
-          <Text style={{ color: theme.text, fontSize: 34, fontFamily: 'Montserrat_700Bold' }}>Create post</Text>
-          <Text style={{ color: theme.textMuted, marginTop: 8, fontFamily: 'Inter_400Regular' }}>Share reviews, listings, alerts, photos, videos, or general campus posts.</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', marginTop: 10 }}>
+          <Text style={{ color: theme.text, fontFamily: 'Montserrat_700Bold', fontSize: 28, letterSpacing: -1 }}>uni</Text>
+          <Text style={{ color: theme.accent, fontFamily: 'Montserrat_700Bold', fontSize: 28, letterSpacing: -1 }}>Verse</Text>
+          <Text style={{ color: theme.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13, marginLeft: 8 }}>Create Post</Text>
         </View>
+        <Text style={{ color: theme.textMuted, marginTop: 4, fontFamily: 'Inter_400Regular', fontSize: 14, lineHeight: 20 }}>
+          Share reviews, listings, alerts, photos, videos, or general campus posts.
+        </Text>
 
         <SectionHeader title="Post type" subtitle="Choose the format that matches your contribution." />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>

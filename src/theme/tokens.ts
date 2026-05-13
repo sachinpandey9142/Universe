@@ -1,5 +1,5 @@
 export const lightTheme = {
-  name: 'light',
+  name: 'light' as const,
   background: '#F8F9FA',
   surface: '#FFFFFF',
   surfaceMuted: '#EEF2FF',
@@ -16,24 +16,24 @@ export const lightTheme = {
 };
 
 export const darkTheme = {
-  name: 'dark',
-  background: '#0B0B0B',
-  surface: 'rgba(255, 255, 255, 0.06)',
-  surfaceMuted: 'rgba(255, 255, 255, 0.08)',
-  text: '#F8FAFC',
-  textMuted: '#94A3B8',
-  accent: '#00D4FF',
-  accentSoft: 'rgba(0, 212, 255, 0.16)',
-  success: '#2DD4BF',
-  warning: '#FBBF24',
-  danger: '#F87171',
-  border: 'rgba(255, 255, 255, 0.12)',
+  name: 'dark' as const,
+  background: '#050505',
+  surface: 'rgba(255, 255, 255, 0.04)',
+  surfaceMuted: 'rgba(255, 255, 255, 0.06)',
+  text: '#FFFFFF',
+  textMuted: 'rgba(255, 255, 255, 0.45)',
+  accent: '#00CFFF',
+  accentSoft: 'rgba(0, 207, 255, 0.12)',
+  success: '#10B981',
+  warning: '#F59E0B',
+  danger: '#EF4444',
+  border: 'rgba(255, 255, 255, 0.07)',
   cardRadius: 24,
-  shadow: 'rgba(0, 0, 0, 0.45)',
+  shadow: 'rgba(0, 0, 0, 0.6)',
 };
 
-export const campusGradient = ['#4F46E5', '#7C3AED', '#06B6D4'];
-export const campusGlow = ['rgba(79, 70, 229, 0.36)', 'rgba(0, 212, 255, 0.22)'];
+export const campusGradient = ['#00CFFF', '#7C3AED', '#06B6D4'];
+export const campusGlow = ['rgba(0, 207, 255, 0.25)', 'rgba(0, 207, 255, 0.10)'];
 
 export type ThemeName = 'light' | 'dark';
 

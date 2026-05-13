@@ -1,124 +1,91 @@
-import { FlatList, Pressable, ScrollView, Text, View, ActivityIndicator } from 'react-native';
+import { FlatList, Pressable, Text, View, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { categories, trendingPlaces } from '@/data/mock';
+import { router } from 'expo-router';
+import { posts } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
 import { getTheme } from '@/theme/tokens';
-import { SearchBar } from '@/components/SearchBar';
-import { SectionHeader } from '@/components/SectionHeader';
-import { MapPreview } from '@/components/MapPreview';
-import { CategoryCard } from '@/components/CategoryCard';
-import { TrendingCard } from '@/components/TrendingCard';
 import { PostCard } from '@/components/PostCard';
-import { useExploreFeed, useTrendingHostels, useTrendingFoodPlaces } from '@/hooks/useExploreFeed';
+import { useExploreFeed } from '@/hooks/useExploreFeed';
+
+const feedTabs = ['For You', 'Following', 'Campus', 'Hostel', 'Clubs'];
+const categoryChips = ['All', 'Discussion', 'Events', 'Help', 'Review', 'Marketplace'];
 
 export default function ExploreScreen() {
   const theme = getTheme(useAppStore((state) => state.theme));
-  const university = useAppStore((state) => state.selectedUniversity);
-
-  const {
-    data: feedData,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    isLoading: isFeedLoading,
-    refetch: refetchFeed,
-    isRefetching,
-  } = useExploreFeed();
-
+  const { data: feedData, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, refetch, isRefetching } = useExploreFeed();
   const feed = feedData?.pages.flatMap((page) => page.posts) ?? [];
+
+  const displayPosts = feed.length > 0 ? feed : posts;
 
   return (
     <FlatList
-      data={feed}
+      data={displayPosts}
       keyExtractor={(item, index) => `${item.id}-${index}`}
-      contentContainerStyle={{ padding: 20, paddingBottom: 110, backgroundColor: theme.background }}
-      onRefresh={() => refetchFeed()}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 110, backgroundColor: theme.background }}
+      onRefresh={() => refetch()}
       refreshing={isRefetching}
-      onEndReached={() => {
-        if (hasNextPage && !isFetchingNextPage) {
-          fetchNextPage();
-        }
-      }}
+      onEndReached={() => { if (hasNextPage && !isFetchingNextPage) fetchNextPage(); }}
       onEndReachedThreshold={0.5}
       ListHeaderComponent={
-        <View style={{ gap: 18 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Pressable
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 8,
-                paddingHorizontal: 14,
-                paddingVertical: 10,
-                borderRadius: 18,
-                backgroundColor: theme.surface,
-                borderWidth: 1,
-                borderColor: theme.border,
-              }}
-            >
-              <Ionicons name="location-outline" size={16} color={theme.accent} />
-              <Text style={{ color: theme.text, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>
-                {university}
-              </Text>
-              <Ionicons name="chevron-down" size={14} color={theme.textMuted} />
-            </Pressable>
-            <Pressable
-              style={{
-                width: 44,
-                height: 44,
-                borderRadius: 16,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: theme.surface,
-                borderWidth: 1,
-                borderColor: theme.border,
-              }}
-            >
-              <Ionicons name="notifications-outline" size={20} color={theme.text} />
-            </Pressable>
-          </View>
-
-          <SearchBar />
-          <MapPreview />
-
-          <View>
-            <SectionHeader title="Discover nearby" subtitle="Campus-first places, powered by students." />
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-              {categories.map((category) => (
-                <View key={category.id} style={{ width: '48%' }}>
-                  <CategoryCard
-                    id={category.id}
-                    label={category.label}
-                    subtitle={category.subtitle}
-                    gradient={category.gradient as [string, string]}
-                  />
-                </View>
-              ))}
+        <View style={{ gap: 0 }}>
+          {/* Header */}
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 4, marginBottom: 8 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
+              <Text style={{ color: theme.text, fontFamily: 'Montserrat_700Bold', fontSize: 22, letterSpacing: -1 }}>uni</Text>
+              <Text style={{ color: theme.accent, fontFamily: 'Montserrat_700Bold', fontSize: 22, letterSpacing: -1 }}>Verse</Text>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+              <Ionicons name="search-outline" size={20} color={theme.textMuted} />
+              <View style={{ position: 'relative' }}>
+                <Ionicons name="notifications-outline" size={20} color={theme.textMuted} />
+                <View style={{ position: 'absolute', top: -2, right: -2, width: 8, height: 8, borderRadius: 4, backgroundColor: theme.accent }} />
+              </View>
+              <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: theme.accent, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ color: '#000', fontFamily: 'Montserrat_700Bold', fontSize: 11 }}>A</Text>
+              </View>
             </View>
           </View>
 
-          <View>
-            <SectionHeader title="Trending now" subtitle="What students are actually talking about." action="See all" />
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 14, paddingBottom: 6 }}>
-              {trendingPlaces.map((place) => (
-                <TrendingCard key={place.id} item={place} />
-              ))}
-            </ScrollView>
+          {/* Tab Navigation */}
+          <View style={{ flexDirection: 'row', gap: 0, paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: theme.border, marginBottom: 4 }}>
+            {feedTabs.map((tab, index) => (
+              <View key={tab} style={{ position: 'relative', paddingHorizontal: 14, paddingVertical: 8 }}>
+                <Text style={{ color: index === 0 ? theme.accent : theme.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>
+                  {tab}
+                </Text>
+                {index === 0 ? (
+                  <View style={{ position: 'absolute', bottom: -1, left: 14, right: 14, height: 2.5, backgroundColor: theme.accent, borderRadius: 4 }} />
+                ) : null}
+              </View>
+            ))}
           </View>
 
-          <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', marginTop: 6 }}>
-            <Chip label="AI picks" active />
-            <Chip label="Verified stays" />
-            <Chip label="Late-night food" />
-            <Chip label="Study spots" />
+          {/* Create Post Bar */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, marginVertical: 12, backgroundColor: theme.surface, borderRadius: 16, borderWidth: 1, borderColor: theme.border }}>
+            <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: theme.accent, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: '#000', fontFamily: 'Montserrat_700Bold', fontSize: 12 }}>Y</Text>
+            </View>
+            <Text style={{ flex: 1, color: theme.textMuted, fontFamily: 'Inter_400Regular', fontSize: 14 }}>Create a post...</Text>
+            <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: theme.accent, alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="add" size={18} color="#000" />
+            </View>
           </View>
 
-          <SectionHeader title="Student feed" subtitle="Reviews, alerts, events, and local recommendations." />
+          {/* Category Chips */}
+          <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
+            {categoryChips.map((chip, index) => (
+              <View key={chip} style={{ paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20, backgroundColor: index === 0 ? theme.accent : 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: index === 0 ? theme.accent : theme.border }}>
+                <Text style={{ color: index === 0 ? '#000' : theme.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 12 }}>
+                  {chip}
+                </Text>
+              </View>
+            ))}
+          </View>
         </View>
       }
       renderItem={({ item }) => <PostCard post={item} />}
       ListEmptyComponent={
-        isFeedLoading ? (
+        isLoading ? (
           <View style={{ alignItems: 'center', justifyContent: 'center', paddingVertical: 40 }}>
             <ActivityIndicator color={theme.accent} size="large" />
           </View>
@@ -136,67 +103,5 @@ export default function ExploreScreen() {
         ) : null
       }
     />
-  );
-}
-
-function Chip({ label, active = false }: { label: string; active?: boolean }) {
-  const theme = getTheme(useAppStore.getState().theme);
-  return (
-    <View style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: active ? theme.accentSoft : theme.surface, borderWidth: 1, borderColor: theme.border }}>
-      <Text style={{ color: active ? theme.accent : theme.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 12 }}>
-        {label}
-      </Text>
-    </View>
-  );
-}
-            <Pressable style={{ width: 44, height: 44, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border }}>
-              <Ionicons name="notifications-outline" size={20} color={theme.text} />
-            </Pressable>
-          </View>
-
-          <SearchBar />
-          <MapPreview />
-
-          <View>
-            <SectionHeader title="Discover nearby" subtitle="Campus-first places, powered by students." />
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-              {categories.map((category) => (
-                <View key={category.id} style={{ width: '48%' }}>
-                  <CategoryCard id={category.id} label={category.label} subtitle={category.subtitle} gradient={category.gradient as [string, string]} />
-                </View>
-              ))}
-            </View>
-          </View>
-
-          <View>
-            <SectionHeader title="Trending now" subtitle="What students are actually talking about." action="See all" />
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 14, paddingBottom: 6 }}>
-              {trendingPlaces.map((place) => (
-                <TrendingCard key={place.id} item={place} />
-              ))}
-            </ScrollView>
-          </View>
-
-          <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', marginTop: 6 }}>
-            <Chip label="AI picks" active />
-            <Chip label="Verified stays" />
-            <Chip label="Late-night food" />
-            <Chip label="Study spots" />
-          </View>
-
-          <SectionHeader title="Student feed" subtitle="Reviews, alerts, events, and local recommendations." />
-        </View>
-      }
-      renderItem={({ item }) => <PostCard post={item} />}
-    />
-  );
-}
-
-function Chip({ label, active = false }: { label: string; active?: boolean }) {
-  const theme = getTheme(useAppStore.getState().theme);
-  return (
-    <View style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: active ? theme.accentSoft : theme.surface, borderWidth: 1, borderColor: theme.border }}>
-      <Text style={{ color: active ? theme.accent : theme.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 12 }}>{label}</Text>
-    </View>
   );
 }
